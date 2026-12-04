@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DockPulse: practical warehouse management software for warehouses in Illinois and neighboring states. $399 per month per warehouse, unlimited users.">
+<title>DockPulse Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a B2B product website, confident and practical
+   IDEA a warehouse floor: rack beams, floor tape and bin labels
+   PICTURE a floor map with one order travelling from dock door to truck
+   COLOUR white ground, navy ink, rack orange leads, safety yellow accent
+   TYPE Barlow Condensed (sign lettering) + Barlow
+   LAYOUT laptop: title left, floor map right, full-height band; phone: title, map, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1420);--ink:light-dark(#0e1b2c,#eef2f7);--soft:light-dark(#4a5568,#a9b4c4);--line:light-dark(#dde2e8,#24324a);--panel:light-dark(#f4f6f8,#121e2f);--navy:#0e1b2c;--orange:#f26a1b;--yellow:#ffcc00;--blue:#1f5fa8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.preview{background:var(--yellow);color:#111;font-size:14px;font-weight:600;text-align:center;padding:6px 16px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--navy);color:#fff;padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:'';position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:6}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 24px 'Barlow Condensed',sans-serif;text-decoration:none;color:#fff}
+.mark{width:32px;height:32px;border-radius:6px;background:var(--orange);display:grid;place-items:center;font-size:17px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:600;font-size:15px;color:#d7e0ec}
+nav .links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:8px;font:700 17px Barlow,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.o{background:var(--orange);color:#fff}
+.btn.o:hover{background:#d95a10}
+.btn.g{border-color:currentColor;background:transparent;color:inherit}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(42px,5.4vw,68px);font-weight:800}
+.hero p{font-size:19px;color:#d7e0ec;max-width:34em;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;font-size:15px;color:#d7e0ec}
+.facts b{display:block;font:800 28px 'Barlow Condensed',sans-serif;color:var(--yellow)}
+.fig{position:relative;aspect-ratio:7/5;border-radius:12px;overflow:hidden;background:#15263c}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tape{height:14px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 18px,#111 18px 36px)}
+.sec h2{font-size:clamp(34px,4vw,48px);font-weight:800;max-width:18em}
+.lead{color:var(--soft);font-size:18px;max-width:42em;margin:12px 0 28px}
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.proof4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.proof4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proof div{border-top:6px solid var(--orange);padding-top:14px}
+.proof h3{font-size:26px;margin-bottom:6px}
+.proof p{margin:0;color:var(--soft)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.flow div{padding:18px 16px;border-right:2px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow h3{font-size:24px;color:var(--orange);margin-bottom:8px}
+.flow ul{margin:0;padding-left:18px;font-size:15px;color:var(--soft)}
+.types{background:var(--panel)}
+.dash{background:var(--bg);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:10px 16px;border-bottom:3px solid var(--orange);font-weight:700}
+.dbar .tagS{margin-left:auto;font-size:13px;font-weight:600;background:#ffcc00;color:#111;border-radius:99px;padding:2px 10px}
+.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
+.dk div{border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:8px;padding:10px 12px}
+.dk b{display:block;font:800 30px 'Barlow Condensed',sans-serif}
+.dk span{font-size:14px;color:var(--soft)}
+.dk .warn{border-top-color:#e0a100}
+.dt{padding:0 16px 16px;overflow-x:auto}
+.dt table{width:100%;border-collapse:collapse;font-size:15px}
+.dt th{text-align:left;background:var(--panel);padding:8px 10px;font-weight:700}
+.dt td{padding:8px 10px;border-top:1px solid var(--line)}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;background:color-mix(in srgb,var(--orange) 18%,transparent)}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.st.now{background:#d8f3dc;color:#14532d}.st.val{background:#fff3c4;color:#6b4e00}.st.road{background:#e2e8f0;color:#334155}
+@media(max-width:700px){.dk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;background:var(--bg);border-radius:12px;padding:clamp(20px,3vw,36px);border-left:10px solid var(--orange)}
+.tcard h3{font-size:clamp(28px,3vw,38px);margin-bottom:10px}
+.tcard .pain{color:var(--soft);margin:0}
+.tcard ul{margin:0;padding-left:20px}
+.tcard li{margin-bottom:6px}
+.limit{margin-top:14px;font-size:15px;color:var(--soft)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.plan{border:2px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.plan.hot{border-color:var(--orange);box-shadow:inset 0 8px 0 var(--orange)}
+.plan h3{font-size:28px}
+.price{font:800 44px 'Barlow Condensed',sans-serif;white-space:nowrap}
+.price small{font:500 16px Barlow,sans-serif;color:var(--soft)}
+.plan ul{margin:0;padding-left:20px;font-size:15px;flex:1}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px;font-size:15px}
+.terms div{background:var(--panel);border-radius:10px;padding:16px}
+.offer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch}
+.tcol{grid-template-columns:minmax(0,1fr);margin-top:0}
+@media(max-width:900px){.offer{grid-template-columns:minmax(0,1fr)}}
+.demo{background:var(--navy);color:#fff}
+.demo .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
+.demo .lead{color:#d7e0ec}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#15263c;border-radius:12px;padding:clamp(18px,3vw,28px)}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px Barlow,sans-serif;padding:11px 12px;border-radius:8px;border:2px solid #36506f;background:#0e1b2c;color:#fff}
+.full{grid-column:1/-1}
+.msg{grid-column:1/-1;font-weight:600;margin:0}
+.msg.ok{color:var(--yellow)}
+.msg.bad{color:#ff9a8a}
+.pilot{border:2px dashed var(--yellow);border-radius:10px;padding:16px;margin-top:8px}
+details{border-bottom:2px solid var(--line);padding:14px 0}
+summary{font-weight:700;font-size:18px;cursor:pointer}
+details p{color:var(--soft);margin:10px 0 0}
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+footer{background:#08111c;color:#a9b4c4;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:900px){.hero .wrap,.demo .wrap,.faq{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow div:nth-child(3){border-right:0}.flow div:nth-child(-n+3){border-bottom:2px solid var(--line)}.plans,.terms{grid-template-columns:minmax(0,1fr)}.tcard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav .links{display:none}.proof{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{border-right:0!important;border-bottom:2px solid var(--line)}form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.mover{display:none}}
+</style>
+</head>
+<body>
+
+
+<nav><div class="wrap"><a class="logo" href="#top"><span class="mark">DP</span>DockPulse</a><div class="links"><a href="#features">Features</a><a href="#types">Dashboard</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="demo/">Try the demo</a></div><a class="btn o" href="#demo">Book a demo</a></div></nav>
+
+<section class="hero band" id="top"><div class="wrap">
+ <div>
+  <h1>Every unit accounted for, from dock door to truck.</h1>
+  <p><b style="color:#fff">For warehouses of every kind in Illinois and neighboring states.</b> A practical warehouse management system for small and mid-size teams. Track inventory, control every move and manage orders from receiving to shipping, without enterprise software prices.</p>
+  <div class="cta"><a class="btn o" href="#demo">Book a 20-minute demo</a><a class="btn g" href="#pricing">See pricing</a></div>
+  <div class="facts"><span><b>$399</b>per month, per warehouse</span><span><b>0</b>per-user fees</span></div>
+ </div>
+ <div class="fig" role="img" aria-label="Floor map: an order goes from the dock door through reserve and pick racks to packing and onto the truck">
+  <svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" font-family="'Barlow Condensed',sans-serif">
+   <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#ffcc00"/></pattern></defs>
+   <rect x="0" y="0" width="560" height="400" fill="#15263c"/>
+   <rect x="16" y="16" width="528" height="368" rx="6" fill="none" stroke="#2c4566" stroke-width="2"/>
+   <g fill="#ffcc00" font-size="16" font-weight="700">
+    <rect x="16" y="60" width="14" height="44" fill="url(#hatch)"/><rect x="16" y="130" width="14" height="44" fill="url(#hatch)"/><rect x="16" y="200" width="14" height="44" fill="url(#hatch)"/>
+    <rect x="530" y="230" width="14" height="44" fill="url(#hatch)"/><rect x="530" y="300" width="14" height="44" fill="url(#hatch)"/>
+   </g>
+   <g font-size="17" font-weight="700" fill="#d7e0ec">
+    <text x="40" y="356">Dock</text><text x="40" y="374" font-size="14" font-weight="600" fill="#8ea3bd">Receive + check</text>
+    <text x="150" y="40">Reserve racks</text><text x="300" y="40">Pick racks</text><text x="420" y="160">Pack</text><text x="440" y="372">Ship</text>
+   </g>
+   <g id="racks"></g>
+   <g fill="none" stroke="#2c4566" stroke-width="2"><rect x="406" y="172" width="118" height="40" rx="4"/><rect x="406" y="220" width="56" height="34" rx="4"/><rect x="468" y="220" width="56" height="34" rx="4"/></g>
+   <path id="route" d="M30 152 H112 V330 H270 V96 H392 V196 H440 V322 H530" fill="none" stroke="#f26a1b" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+   <g font-size="13" font-weight="700">
+    <circle cx="112" cy="152" r="5" fill="#ffcc00"/><text x="40" y="196" fill="#ffcc00">Scan in</text>
+    <circle cx="270" cy="200" r="5" fill="#ffcc00"/><text x="262" y="196" text-anchor="end" fill="#ffcc00">Pick</text>
+    <circle cx="440" cy="196" r="5" fill="#ffcc00"/><text x="448" y="192" fill="#ffcc00">Box M</text>
+    <circle cx="440" cy="322" r="5" fill="#ffcc00"/><text x="448" y="318" fill="#ffcc00">Label</text>
+   </g>
+   <g class="mover"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#f26a1b" stroke="#fff" stroke-width="2"/><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href="#route"/></animateMotion></g>
+  </svg>
+ </div>
+</div></section>
+<div class="tape" aria-hidden="true"></div>
+
+<section class="band sec types" style="padding-top:clamp(36px,5vw,80px)" id="types"><div class="wrap">
+ <h2>See your warehouse at a glance</h2>
+ <p class="lead">Pick your type of warehouse. This is the dashboard your team opens every morning: what's coming in, what has to ship today, and what needs attention.</p>
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div class="dash" id="dash" aria-live="polite"></div>
+ <div id="tcard" style="margin-top:20px"></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+ <h2>Know what you have. Know where it is. Know what's moving.</h2>
+ <p class="lead">Built around the problems warehouse teams fix by hand every day.</p>
+ <div class="proof proof4">
+  <div><h3>Stop losing track of stock</h3><p>Every receipt, move and pick is recorded with who, when and where, so the system and the shelf agree.</p></div>
+  <div><h3>Cut avoidable picking mistakes</h3><p>Orders move through set steps from release to shipping, and the system is designed to stop two people taking the same unit.</p></div>
+  <div><h3>Fix mistakes without hiding them</h3><p>Corrections are new, linked entries. The original stays in the history, so you can always see what happened.</p></div>
+  <div><h3>One system for the whole team</h3><p>Receiving, storage, picking, packing and shipping in one place, instead of spreadsheets and sticky notes.</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="features" style="padding-top:0"><div class="wrap">
+ <h2>From receiving to shipping, in one system</h2>
+ <p class="lead">What the system covers today. Turn tools on or off to fit how you work.</p>
+ <div class="flow">
+  <div><h3>Receive</h3><ul><li>ASNs and purchase orders</li><li>Scan-in with damage capture</li><li>Dock appointments</li></ul></div>
+  <div><h3>Store</h3><ul><li>Directed put-away</li><li>Bin rules: capacity, weight</li><li>Pallets and cartons (LPN)</li></ul></div>
+  <div><h3>Pick</h3><ul><li>Scheduled waves</li><li>Batch picking, any empty cart</li><li>Lot and expiry tracking</li></ul></div>
+  <div><h3>Pack</h3><ul><li>Right-size box suggestion</li><li>Weight check</li><li>Rebin wall and kitting</li></ul></div>
+  <div><h3>Ship</h3><ul><li>Labels with QR codes</li><li>Bills of lading, SSCC labels</li><li>Backorders and cancels</li></ul></div>
+  <div><h3>Control</h3><ul><li>Cycle counts and approvals</li><li>Full movement history</li><li>Reports and KPIs</li></ul></div>
+ </div>
+</div></section>
+
+
+
+<section class="band sec" id="pricing"><div class="wrap">
+ <h2>Simple, predictable pricing</h2>
+ <p class="lead">One price per warehouse building. Unlimited users. No per-order fees. Month to month.</p>
+ <div class="offer">
+  <div class="plan hot"><h3>DockPulse Founding Pilot</h3><div class="price">$399 <small>/ month per warehouse</small></div><ul><li>Unlimited warehouse users</li><li>Inventory by location, lot and condition</li><li>Receiving and put-away</li><li>Picking, packing and shipping workflows</li><li>Cycle counts and full movement history</li><li>Standard onboarding support</li></ul><a class="btn o" href="#demo">Ask about the pilot</a></div>
+  <div class="terms tcol"><div><b>Implementation</b><br>Self-guided data import: $0. Assisted onboarding: quoted after we look at your data and workflows.</div><div><b>Founding customer offer</b><br>The first 3 qualified warehouses pay $199/month for the first 60 days, then $399/month, in exchange for structured feedback. Scope, supported workflows and onboarding steps are agreed in writing before we start.</div><div><b>Your data</b><br>Export everything at any time. It stays yours. A warehouse means one building; extra locations are quoted.</div></div>
+ </div>
+</div></section>
+
+<section class="band demo" id="demo"><div class="wrap">
+ <div>
+  <h2 style="font-size:clamp(34px,4vw,48px);font-weight:800">Book a 20-minute walkthrough</h2>
+  <p class="lead">A 20-minute session: you walk us through how you receive and store stock, then we show the workflows that fit. Warehouses in Illinois and neighboring states can meet on site.</p>
+  <div class="pilot"><b>Founding pilot</b><br>3 qualified warehouses pay $199/month for 60 days, then $399/month, with scope agreed in writing first. Mention it when you request a demo.</div>
+ </div>
+ <div style="display:grid;gap:14px;align-content:start;background:#15263c;border-radius:12px;padding:clamp(18px,3vw,28px)">
+  <h3 style="font-size:28px">Book a 20-minute walkthrough</h3>
+  <p style="margin:0;color:#d7e0ec">Tell us your warehouse type, team size and what you use today. We reply within one business day.</p>
+  <a class="btn o" href="https://unitedoperationsllc.com/">Request a demo</a>
+  <a class="btn g" href="demo/">Try the sample dashboard now</a>
+ </div>
+</div></section>
+
+<section class="band sec" id="faq"><div class="wrap faq">
+ <div><h2>Questions buyers ask</h2></div>
+ <div>
+  <details><summary>Does it connect to Shopify and print UPS, FedEx and USPS labels?</summary><p>Not yet. Not included in the Founding Pilot: direct Shopify/Amazon order sync and automatic parcel label printing. It's the best fit if you bring in orders by spreadsheet and print shipping labels outside DockPulse during the pilot.</p></details>
+  <details><summary>What scanners does it work on?</summary><p>It runs in the Chrome browser on Android handhelds and tablets. Scanners that type into the screen work as they are. We confirm your exact devices before a pilot starts.</p></details>
+  <details><summary>What if the Wi-Fi drops?</summary><p>Scanner mode is designed to hold moves on the device and send them once it reconnects. We test it on your Wi-Fi during the pilot before you rely on it.</p></details>
+  <details><summary>Do you support 3PLs?</summary><p>3PL features such as client billing and a client portal are being validated with pilot customers. Ask us what is ready for your operation today.</p></details>
+  <details><summary>Is it compliant for food or medical supply?</summary><p>It tracks lots and expiry dates with a full history. It is not certified or validated for FSMA 204, DSCSA or FDA electronic records, and we don't sell it for regulated work.</p></details>
+  <details><summary>How long is the contract?</summary><p>Month to month. Pilot terms are agreed in writing first. You can export all your data at any time.</p></details>
+  <details><summary>How long does setup take?</summary><p>It depends on your data and workflows. We give you a timeline after looking at your item list and locations.</p></details>
+ </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap"><span><b style="color:#fff">DockPulse</b> · warehouse management for small and mid-size warehouses · Illinois, Wisconsin, Indiana, Iowa, Missouri and Kentucky</span><span>A United Operations company · © 2026</span></div></footer>
+
+<script>
+{
+const T=[
+ ['Wholesale & distribution','now','Know what you have and where it is','Inventory counts that drift, stock you can\'t find, spreadsheets everyone edits',['Receiving with damage check','Bin locations and put-away','Picking, packing and shipping','Cycle counts and movement history'],'Available now. This is where we start.',
+  [['Orders to ship today','42'],['Deliveries arriving','3'],['Items low on stock','7','warn'],['Count accuracy','99.2%']],[['ORD-1043','Picking','Ship by 3:00 PM'],['ASN-0218','Arriving','Dock door 2, 10:30 AM'],['Count B-04','Needs review','2 units off']]],
+ ['3PL warehouses','val','Separate every client\'s stock','Mixing up client inventory and billing work by hand',['Stock owned by each client','Order fulfillment by client','Reports per client','Client billing being validated'],'Being validated with pilot customers. We show only what works today.',
+  [['Active clients','6'],['Orders to ship today','118'],['Client deliveries','4'],['Storage used','71%']],[['Client A · ORD-2210','Packing','Ship today'],['Client C · ASN-0412','Arriving','Dock door 1, 1:00 PM'],['Client B','Report ready','Monthly stock report']]],
+ ['E-commerce fulfillment','now','Pick and pack the right order','Wrong items shipped and slow packing',['Batch picking, any empty cart','Box suggestion at pack','Weight check','Order history'],'Available now. Shopify and carrier label integrations are not available yet.',
+  [['Orders to ship today','260'],['Batches open','9'],['Weight check fails','2','warn'],['Shipped yesterday','241']],[['Batch 14 · 30 orders','Picking','Cart C-03'],['ORD-5531','Weight check','Re-check box'],['ORD-5540','Packed','Box M suggested']]],
+ ['Food & cold storage','road','Ship the oldest stock first','Expired product and lots you can\'t trace quickly',['Lot and expiry tracking (works today)','First-expiry-first-out picking','Temperature zone per bin','Lot history for recalls'],'On the roadmap. Lot and expiry tracking works today; not certified for FSMA 204.',
+  [['Expiring in 7 days','14','warn'],['Lots on hold','2'],['Orders to ship today','35'],['Cold bins in use','82%']],[['Lot L-2291','Expires Fri','Pick first'],['Lot L-2280','On hold','Quality check'],['ORD-3105','Picking','Cooler zone C']]],
+ ['Manufacturing & kitting','road','Feed the line on time','Parts missing at the line and kits built by memory',['Kits built from a parts list','Parts staged by job','Lot tracking','Movement history'],'On the roadmap. Kitting works in the demo today.',
+  [['Kits to build today','24'],['Parts short','3','warn'],['Jobs staged','11'],['Line requests','5']],[['Kit K-110 × 12','Building','Bench 2'],['Part P-4471','Short 40','Reorder'],['Job J-882','Staged','Line 3']]],
+ ['Retail replenishment','road','Keep store shelves full','Stores run out while the warehouse has stock',['Store orders by route','Pick by store','Replenish to min/max','Shipment history'],'On the roadmap.',
+  [['Stores to restock','18'],['Routes today','4'],['Below minimum','12','warn'],['On-time last week','96%']],[['Store 014','Picking','Route 2, 1:00 PM'],['Store 022','Packed','Route 1'],['SKU WD-1044','Below minimum','Replenish 3 cases']]],
+ ['Medical supply','road','Know every lot and expiry','Tracing a lot by hand when a customer asks',['Lot and expiry tracking','Hold and release stock','Full movement history','Reports by lot'],'On the roadmap. Not certified for DSCSA or FDA electronic records.',
+  [['Expiring in 30 days','9','warn'],['Lots on hold','1'],['Orders to ship today','27'],['Lot look-ups','3']],[['Lot M-7710','On hold','Quality check'],['ORD-6620','Picking','Ship by 2:00 PM'],['Lot M-7702','Expires 30 days','Pick first']]]];
+const ST={now:['Available now','now'],val:['Being validated','val'],road:['On the roadmap','road']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0;
+const tabs=document.getElementById('tabs'),card=document.getElementById('tcard');
+function show(i){cur=i;tabs.innerHTML=T.map((t,j)=>'<button role="tab" aria-selected="'+(j===i)+'" data-i="'+j+'">'+esc(t[0])+(t[1]==='now'?'':' <small style="font-weight:500;opacity:.75">· '+(t[1]==='val'?'validating':'roadmap')+'</small>')+'</button>').join('');const t=T[i],st=ST[t[1]];
+ document.getElementById('dash').innerHTML='<div class="dbar">DockPulse · '+esc(t[0])+' dashboard<span class="tagS">Sample data</span></div><div class="dk">'+t[6].map(k=>'<div'+(k[2]?' class="warn"':'')+'><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span></div>').join('')+'</div><div class="dt"><table><thead><tr><th>Needs attention</th><th>Status</th><th>Next step</th></tr></thead><tbody>'+t[7].map(r=>'<tr><td>'+esc(r[0])+'</td><td><span class="pill">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td></tr>').join('')+'</tbody></table></div>';
+ card.innerHTML='<div class="tcard"><div><h3>'+esc(t[2])+'<span class="st '+st[1]+'">'+st[0]+'</span></h3><p class="pain">The problem: '+esc(t[3])+'</p></div><div><ul>'+t[4].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="limit">'+esc(t[5])+'</p></div></div>'}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+tabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){show((cur+(e.key==='ArrowRight'?1:T.length-1))%T.length);tabs.querySelector('[aria-selected=true]').focus()}});
+show(0);
+const racks=document.getElementById('racks');let r='';
+[150,186].forEach(x=>{for(let k=0;k<6;k++)r+='<rect x="'+x+'" y="'+(56+k*44)+'" width="26" height="36" rx="2" fill="#1f5fa8"/><rect x="'+x+'" y="'+(56+k*44)+'" width="26" height="5" fill="#f26a1b"/>'});
+[300,336].forEach(x=>{for(let k=0;k<6;k++)r+='<rect x="'+x+'" y="'+(56+k*44)+'" width="26" height="36" rx="2" fill="#1f5fa8"/><rect x="'+x+'" y="'+(56+k*44)+'" width="26" height="5" fill="#f26a1b"/>'});
+racks.innerHTML=r;
+
+}
+</script>
+
+</body>
+</html>
