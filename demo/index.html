@@ -741,6 +741,10 @@ h1{font-weight:800;letter-spacing:-.02em}
 .tw tbody tr:nth-child(even) td{background:#fafbfd}
 .tw tbody tr:hover td{background:#fff4ec}
 
+/* v26b: associate search */
+.acsrch{display:flex;align-items:center;gap:10px;margin:0 0 8px}.acsrch .in{flex:1}.acsrch small{color:var(--mut);white-space:nowrap}
+.assoc{max-height:52vh;overflow:auto}
+
 </style>
 </head>
 <body>
@@ -5275,6 +5279,12 @@ A.startJob=function(d){var j=S.jobs.filter(function(x){return x.id===d.id})[0];i
   ordersOf(j).forEach(function(id){var o=S.orders.filter(function(x){return x.id===id})[0];if(o&&o.status!=='Shipped')o.status='Picking'});
   log('PICK_JOB_STARTED',j.id,'Started by '+me().name);save();render()};
 var rbCart26=F.rbCart;F.rbCart=function(v){var c=U(v.c);var j=S.jobs.filter(function(x){return (x.id===c||x.cart===c)&&x.orders&&x.status==='Done'}).slice(-1)[0];if(!j){beep(false);return toast('No finished batch '+c,'bad')}PK.rb.job=j.id;beep(true);render()};
+/* v26b · search the associate list (built for 300+ employees): type a name or badge number */
+var assocCards26=assocCards;assocCards=function(act,extra){var html=assocCards26(act,extra);
+  return '<div class="acsrch"><input class="in acs" type="search" placeholder="Search by name or badge number" aria-label="Search associates" autocomplete="off"><small class="acn0"></small></div>'+html};
+document.addEventListener('input',function(e){var i=e.target;if(!i.classList||!i.classList.contains('acs'))return;var q=i.value.trim().toLowerCase(),box=i.closest('.acsrch').nextElementSibling;if(!box)return;var n=0;
+  [].forEach.call(box.querySelectorAll('.ac'),function(b){var hit=!q||b.textContent.toLowerCase().indexOf(q)>=0;b.style.display=hit?'':'none';if(hit)n++});
+  i.parentNode.querySelector('.acn0').textContent=q?(n?n+' match'+(n>1?'es':''):'No one matches "'+i.value+'"'):''});
 /* ---------- render & wiring ---------- */
 function render(){var u=me();if(!u||!u.active){S.me='U1';u=me()}
   document.body.classList.toggle('easy',!!S.easy&&!UI.rf);document.body.classList.toggle('rf',!!UI.rf);
