@@ -755,6 +755,18 @@ h1{font-weight:800;letter-spacing:-.02em}
 .lkform{display:flex;gap:10px;align-items:flex-end;margin-top:12px}.lkform .f{flex:1}
 .lkerr{color:#b42318;font-weight:700}
 
+/* v28: side panels, ship-by urgency, item labels */
+.sb.late{color:#b42318;font-weight:700}.sb.soon{color:#b45309;font-weight:700}
+.psec{font-size:15px;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+.psec .cnt,.ptabs .cnt{font-size:12px;font-weight:600;color:var(--mut)}
+.drawer .pgrid .yes{color:#15803d}.drawer .pgrid .no{color:#94a3b8}
+.drawer .ophist .x{display:none}
+.amenu{position:relative}.amenu .adrop{position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;z-index:5;min-width:170px}
+.amenu .adrop[hidden]{display:none}.amenu .adrop button{background:none;border:0;text-align:left;padding:9px 12px;cursor:pointer;font:inherit}.amenu .adrop button:hover{background:#f1f5f9}
+.plabel{border:1px dashed #94a3b8;border-radius:6px;padding:8px;margin:10px auto;background:#fff;color:#000;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.plabel.l2x1{width:2in;height:1in}.plabel.l4x6{width:4in;height:6in;max-height:60vh}
+.plabel .bc{width:100%;height:auto;max-height:60%}.pl-n{font-weight:700;font-size:18px;margin-bottom:10px}.pl-c{font-size:13px;margin-top:4px}.pl-s{font-size:12px;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -4519,7 +4531,7 @@ A.batchPanel=function(d){var j=S.jobs.filter(function(x){return x.id===d.id})[0]
    :table([['Shipment'],['Order'],['Status'],['Units',1],['Tracking'],['Packed by']],os.map(function(o){return '<tr class="click" data-act="trace" data-id="'+o.id+'"><td class="mono"><b>'+esc(o.ship||'—')+'</b></td><td class="mono">'+o.id+'</td><td>'+pill(stOf(o))+'</td><td class="num">'+units(o)+'</td><td class="mono">'+esc(o.track||'—')+'</td><td>'+esc(o.pack?o.pack.by+' · '+o.pack.station:'—')+'</td></tr>'}),'No shipments');
   var t=j.lines.reduce(function(a,l){return a+l.qty},0),p=j.lines.reduce(function(a,l){return a+l.picked},0);
   $('#drawer').innerHTML='<div class="dh"><b class="mono" style="font-size:17px">'+j.id+'</b>'+pill(j.status==='Cart'?'Started':j.status)+'<span style="flex:1"></span><button class="ibtn" data-act="batchPanel" data-id="'+j.id+'" title="Refresh">↻</button>'+(j.status!=='Done'?'<a class="btn sm" href="#/outbound/job/'+j.id+'">Open pick screen</a>':'')+'<button class="x" data-act="closeAll" aria-label="Close">×</button></div><div class="db">'+
-   '<div class="pgrid" style="margin-bottom:12px"><div><small>Batch type</small><b>'+esc(j.btype||'—')+'</b></div><div><small>Picker</small><b>'+esc(uname(j.picker))+'</b></div><div><small>Cart</small><b class="mono">'+esc(j.cart||'Scans at start')+'</b></div><div><small>Priority</small><b>'+esc(j.pri||'Normal')+'</b></div><div><small>Units picked</small><b>'+p+' / '+t+'</b></div><div><small>Shipments</small><b>'+os.length+'</b></div><div><small>Created</small><b>'+fmtT(j.created)+'</b></div><div><small>Finished</small><b>'+(function(){var dn=j.done||(j.status==='Done'&&j.lines.map(function(l){return l.at||''}).sort().pop());return dn?fmtT(dn):'—'})()+'</b></div></div>'+
+   '<div class="pgrid" style="margin-bottom:12px"><div><small>Batch type</small><b>'+esc(j.btype||'—')+'</b></div><div><small>Picker</small><b>'+esc(uname(j.picker))+'</b></div><div><small>Cart</small><b class="mono">'+esc(j.cart||'Not needed')+'</b></div><div><small>Priority</small><b>'+esc(j.pri||'Normal')+'</b></div><div><small>Units picked</small><b>'+p+' / '+t+'</b></div><div><small>Shipments</small><b>'+os.length+'</b></div><div><small>Created</small><b>'+fmtT(j.created)+'</b></div><div><small>Finished</small><b>'+(function(){var dn=j.done||(j.status==='Done'&&j.lines.map(function(l){return l.at||''}).sort().pop());return dn?fmtT(dn):'—'})()+'</b></div></div>'+
    '<div class="ptabs"><button class="'+(bp.tab==='tasks'?'on':'')+'" data-act="bpSet" data-id="'+j.id+'|tab|tasks">Tasks <span class="cnt">'+tasks.length+'</span></button><button class="'+(bp.tab==='ship'?'on':'')+'" data-act="bpSet" data-id="'+j.id+'|tab|ship">Shipments <span class="cnt">'+os.length+'</span></button></div>'+body+'</div>';
   $('#drawer').classList.add('on','wide');$('#scrim').classList.add('on')};
 A.bpSet=function(d){var x=d.id.split('|');UI.bp[x[1]]=x[2];A.batchPanel({id:x[0]})};
@@ -5330,6 +5342,48 @@ setInterval(function(){if(!S||S.locked)return;var m=lockMin();if(m>0&&Date.now()
 var userMenu27=A.userMenu;A.userMenu=function(){userMenu27.apply(this,arguments);var m=document.getElementById('modal');if(m&&!m.querySelector('[data-act=lockNow]'))m.insertAdjacentHTML('beforeend','<button class="btn" data-act="lockNow" style="margin-top:10px">Lock screen now</button>')};
 var opsView27=opsView;opsView=function(){return opsView27().replace('<div class="f full"><b>Negative stock</b>','<label class="f">Lock idle screens after (minutes, 0 = never)<input class="in" name="lockMin" type="number" min="0" max="60" value="'+lockMin()+'"></label><div class="f"><span class="note">Shared scanners lock themselves so no one works under someone else\'s name.</span></div><div class="f full"><b>Negative stock</b>')};
 var opsSave27=F.opsSave;F.opsSave=function(v){var n=Math.min(60,Math.max(0,Math.floor(+v.lockMin||0)));if(lockMin()!==n){S.ops.lockMin=n;log('SETTING_CHANGED','Operations','lockMin → '+n)}return opsSave27(v)};
+/* v28 · from the owner's video review of a large production WMS: click any ID to open a side panel while the list stays visible.
+   Order panel (Overview · Products · History), item panel (size, handling, stock by bin, print barcode), ship-by urgency, units in list footers,
+   more cancel reasons. Patterns only: no other company's names, data or branding. */
+function urg(o){if(!o||/Shipped|Cancelled/.test(o.status))return '';var d;var t=/(\d+):(\d+)\s*(AM|PM)/i.exec(o.shipBy||'');if(o.due)d=new Date(o.due);else if(/Today/i.test(o.shipBy||'')&&t){d=new Date();d.setHours((+t[1]%12)+(/PM/i.test(t[3])?12:0),+t[2],0,0)}else return '';var m=(d-Date.now())/6e4;return m<0?'late':m<=120?'soon':''}
+function shipByCell(o){var u=urg(o);return '<span class="sb '+u+'">'+esc(o.shipBy||'—')+(u==='late'?' · late':u==='soon'?' · due soon':'')+'</span>'}
+function panelOpen(html){$('#modal').classList.remove('on');var dr=$('#drawer');dr.innerHTML=html;dr.classList.add('on','wide');$('#scrim').classList.remove('on');dr.setAttribute('aria-label','Details');var db=dr.querySelector('.db');if(db)db.scrollTop=0}
+function binsFor(code){return S.inv.filter(function(r){return r.sku===code&&r.qty>0})}
+var trace28=A.trace;
+A.trace=function(d){var o=ordById(d.id);if(!o)return trace28(d);UI.op=UI.op&&UI.op.id===o.id?UI.op:{id:o.id,tab:'over',q:''};var tab=UI.op.tab;
+  trace28(d);var hist=$('#modal').innerHTML.replace(/<button class="x"[^>]*>.*?<\/button>/,'').replace(/<h2>.*?<\/h2>/,'');$('#modal').classList.remove('on');
+  var j=jobOf(o),lead=atLeast('lead'),t=units(o),pk=o.lines.reduce(function(a,l){return a+(l.picked||0)},0);
+  var acts=(lead&&o.status==='Open'&&!o.hold?'<button class="btn sm o" data-act="assign" data-id="'+o.id+'">Assign</button>':'')+(lead&&!o.hold&&!/Shipped|Cancelled/.test(o.status)?'<button class="btn sm" data-act="shpHold" data-id="'+o.id+'">Hold</button>':'')+(lead&&o.hold?'<button class="btn sm" data-act="shpRelease" data-id="'+o.id+'">Release hold</button>':'')+(lead&&!/Shipped|Cancelled/.test(o.status)?'<button class="btn sm r" data-act="ordCancel" data-id="'+o.id+'">Cancel</button>':'');
+  var f=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
+  var over='<div class="pgrid">'+f('Status',pill(stOf(o)))+f('Ship by',shipByCell(o))+f('Created',fmtT(o.created))+f('Priority',esc(j&&j.pri||(urg(o)?'High':'Normal')))+f('Merchant',esc(o.client))+f('Merchant ID','<span class="mono">'+esc(mid(o.client))+'</span>')+
+     f('Batch / job',j?'<a href="#" class="idlink mono" data-act="batchPanel" data-id="'+j.id+'">'+j.id+'</a>':'Not assigned')+f('Units picked',pk+' / '+t)+f('Carrier',esc(o.carrier||'—'))+f('Tracking','<span class="mono">'+esc(o.track||'—')+'</span>')+f('Packed',o.pack?esc(o.pack.by)+' · '+esc(o.pack.station||''):'Not yet')+f('Shipped',o.shippedAt?fmtT(o.shippedAt):'Not yet')+'</div>'+
+     (o.hold?'<p class="lkerr" style="margin-top:12px">On hold: '+esc(o.hold.reason||'')+'</p>':'')+(o.cancel?'<p class="lkerr" style="margin-top:12px">Cancelled by '+esc(o.cancel.by)+': '+esc(o.cancel.why)+'</p>':'')+
+     '<h3 class="psec">Products <span class="cnt">'+o.lines.length+'</span></h3>'+prodTable(o,'');
+  var body=tab==='prod'?'<input class="in" type="search" placeholder="Search SKU or name" data-opq="'+o.id+'" value="'+esc(UI.op.q)+'" style="margin-bottom:10px;width:100%"><div id="opprod">'+prodTable(o,UI.op.q)+'</div>':tab==='hist'?'<div class="ophist">'+hist+'</div>':over;
+  var tb=function(k,l){return '<button class="'+(tab===k?'on':'')+'" data-act="opTab" data-id="'+o.id+'|'+k+'">'+l+'</button>'};
+  panelOpen('<div class="dh"><b class="mono" style="font-size:17px">'+o.id+'</b>'+pill(stOf(o))+'<span style="flex:1"></span>'+acts+'<button class="x" data-act="closeAll" aria-label="Close">×</button></div><div class="db"><div class="ptabs">'+tb('over','Overview')+tb('prod','Products <span class="cnt">'+o.lines.length+'</span>')+tb('hist','History')+'</div>'+body+'</div>');
+  var q=$('#drawer [data-opq]');if(q){q.addEventListener('input',function(){UI.op.q=q.value;$('#opprod').innerHTML=prodTable(o,q.value)});q.focus()}};
+function prodTable(o,q){q=(q||'').trim().toLowerCase();var rows=o.lines.filter(function(l){var k=sku(l.sku);return !q||(l.sku+' '+(k?k.name:'')).toLowerCase().indexOf(q)>=0}).map(function(l){var k=sku(l.sku);var where=binsFor(l.sku).slice(0,3).map(function(r){return '<span class="mono">'+r.bin+'</span> ('+avail(r)+')'}).join(', ');
+  return '<tr><td><a href="#" class="idlink mono" data-act="itemPanel" data-id="'+esc(l.sku)+'|'+o.id+'">'+esc(l.sku)+'</a><div class="note">'+esc(k?k.name:'')+'</div></td><td class="num">'+l.qty+'</td><td class="num">'+(l.picked||0)+'</td><td>'+(where||'<span class="note">No stock</span>')+'</td></tr>'});
+  return table([['SKU'],['Ordered',1],['Picked',1],['Where (available)']],rows,q?'No product matches "'+esc(q)+'"':'No products')}
+A.opTab=function(d){var x=d.id.split('|');UI.op={id:x[0],tab:x[1],q:UI.op&&UI.op.id===x[0]?UI.op.q:''};A.trace({id:x[0]})};
+A.itemPanel=function(d){var x=d.id.split('|'),k=sku(x[0]);if(!k)return toast('Item not found','bad');var back=x[1];var rows=binsFor(k.sku);var tot=rows.reduce(function(a,r){return a+r.qty},0),av=rows.reduce(function(a,r){return a+avail(r)},0);
+  var fl=k.fl||{},u=S.uom&&S.uom[k.sku]||{},dm=k.dim||{};var yn=function(v){return v?'<span class="yes">✓ Yes</span>':'<span class="no">✗ No</span>'};var f=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
+  panelOpen('<div class="dh">'+(back?'<button class="ibtn" data-act="trace" data-id="'+back+'" title="Back to '+back+'">←</button>':'')+'<b class="mono" style="font-size:17px">'+esc(k.sku)+'</b><span style="flex:1"></span><div class="amenu"><button class="btn sm" data-act="itemPrintMenu">Print barcode ▾</button><div class="adrop" id="ipm" hidden><button data-act="itemPrint" data-id="'+esc(k.sku)+'|2x1">2 × 1 in label</button><button data-act="itemPrint" data-id="'+esc(k.sku)+'|4x6">4 × 6 in label</button></div></div><button class="x" data-act="closeAll" aria-label="Close">×</button></div><div class="db">'+
+   '<h3 class="psec" style="margin-top:0">General</h3><div class="pgrid">'+f('Name',esc(k.name))+f('Merchant',esc(k.client))+f('UPC','<span class="mono">'+esc(k.upc||'—')+'</span>')+f('Storage',esc(k.temp||'Ambient'))+'</div>'+
+   '<h3 class="psec">Size and units</h3><div class="pgrid">'+f('Length',(dm.l||'—')+' in')+f('Width',(dm.w||'—')+' in')+f('Height',(dm.h||'—')+' in')+f('Weight',(dm.wt||'—')+' lb')+f('Inner pack',u.IP?u.IP+' each':'—')+f('Case',u.CS?u.CS+' each':'—')+f('Pallet',u.PL?u.PL+' each':'—')+'</div>'+
+   '<h3 class="psec">Handling</h3><div class="pgrid">'+f('Lot tracking',yn(fl.lot))+f('Expiry tracking',yn(fl.exp))+f('Serial numbers',yn(fl.serial))+f('Fragile',yn(fl.fragile))+f('Hazmat',yn(fl.hazmat))+'</div>'+
+   '<h3 class="psec">Stock by location <span class="cnt">'+tot+' on hand · '+av+' available</span></h3>'+table([['Bin'],['On hand',1],['Available',1],['Lot'],['Expires'],['Condition']],rows.map(function(r){return '<tr><td class="mono">'+r.bin+'</td><td class="num">'+r.qty+'</td><td class="num">'+avail(r)+'</td><td class="mono">'+esc(r.lot||'—')+'</td><td>'+esc(r.exp||'—')+'</td><td>'+esc(r.cond||'Sellable')+'</td></tr>'}),'No stock on hand')+'</div>')};
+A.itemPrintMenu=function(){var m=$('#ipm');if(m)m.hidden=!m.hidden};
+A.itemPrint=function(d){var x=d.id.split('|'),k=sku(x[0]);var big=x[1]==='4x6';
+  modal('<h2>Print '+esc(k.sku)+' · '+(big?'4 × 6':'2 × 1')+' in</h2><div class="plabel '+(big?'l4x6':'l2x1')+'">'+(big?'<div class="pl-n">'+esc(k.name)+'</div>':'')+barcode(k.sku,big?90:42)+'<div class="pl-c mono">'+esc(k.sku)+'</div>'+(big?'<div class="pl-s">'+esc(k.client)+' · UPC '+esc(k.upc||'')+'</div>':'')+'</div><div class="mbtns"><button class="btn p" data-act="doPrint28">Print</button></div>');log('LABEL_PRINTED',k.sku,(big?'4x6':'2x1')+' item label')};
+A.doPrint28=function(){window.print()};
+var ordCancel28=A.ordCancel;A.ordCancel=function(d){ordCancel28(d);var s2=$('#modal select[name=why]');if(s2&&!/Label error/.test(s2.innerHTML))s2.insertAdjacentHTML('beforeend','<option>Label error</option><option>Weather</option><option>Carrier service outage</option><option>Unsellable inventory</option>')};
+var obOrders28=obOrders;obOrders=function(){var h=obOrders28();var byId={};S.orders.forEach(function(o){byId[o.id]=o});
+  h=h.replace(/<td class="mono">(ORD-[\w-]+)<\/td>/g,function(m,id){return '<td class="mono"><a href="#" class="idlink" data-act="trace" data-id="'+id+'">'+id+'</a></td>'});
+  h=h.replace(/(<a href="#" class="idlink" data-act="trace" data-id="(ORD-[\w-]+)">[^<]*<\/a><\/td>(?:<td[^>]*>.*?<\/td>){2})<td>([^<]*)<\/td>/g,function(m,pre,id){var o=byId[id];return o?pre+'<td>'+shipByCell(o)+'</td>':m});
+  var f=FF('ord');var list=S.orders.filter(function(o){if(!inM(stOf(o),f.status))return false;if(!inM(mid(o.client),f.mid))return false;if(!inPre(dueOf(o),f.due))return false;if(!inPre(o.created,f.cr))return false;return hit(f.q,o.id+' '+o.lines.map(function(l){return l.sku}).join(' '))});
+  var un=list.reduce(function(a,o){return a+units(o)},0);return h.replace(' total orders',' total orders &nbsp;|&nbsp; <b>'+un.toLocaleString()+'</b> total units')};
 /* ---------- render & wiring ---------- */
 function render(){var u=me();if(!u||!u.active){S.me='U1';u=me()}
   document.body.classList.toggle('easy',!!S.easy&&!UI.rf);document.body.classList.toggle('rf',!!UI.rf);
