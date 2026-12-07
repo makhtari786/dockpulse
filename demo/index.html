@@ -766,6 +766,10 @@ h1{font-weight:800;letter-spacing:-.02em}
 .plabel{border:1px dashed #94a3b8;border-radius:6px;padding:8px;margin:10px auto;background:#fff;color:#000;text-align:center;display:flex;flex-direction:column;justify-content:center}
 .plabel.l2x1{width:2in;height:1in}.plabel.l4x6{width:4in;height:6in;max-height:60vh}
 .plabel .bc{width:100%;height:auto;max-height:60%}.pl-n{font-weight:700;font-size:18px;margin-bottom:10px}.pl-c{font-size:13px;margin-top:4px}.pl-s{font-size:12px;margin-top:8px}
+.netw{max-width:100%;overflow-x:auto}.netw .tw th{white-space:normal;vertical-align:bottom}.netw .tw td:first-child{min-width:190px}
+/* v31b: the closed side panel no longer widens the page */
+html,body{overflow-x:clip}
+.drawer:not(.on){visibility:hidden}
 
 </style>
 </head>
@@ -5418,6 +5422,35 @@ var obOrders30=obOrders;obOrders=function(){var f=FF('ord');var keep=f.status;
   if(keep&&/Needs to be/.test(keep)){f.status=keep.split('|').map(function(x){return x==='Needs to be assigned'?'Open':x==='Needs to be picked'?'Assigned|Picking':x}).join('|')}
   var o0=OSTAT.slice();OSTAT.unshift('Needs to be assigned','Needs to be picked');var h;try{h=obOrders30()}finally{OSTAT.length=0;o0.forEach(function(x){OSTAT.push(x)});f.status=keep}
   if(keep&&/Needs to be/.test(keep)){var exp=keep.split('|').map(function(x){return x==='Needs to be assigned'?'Open':x==='Needs to be picked'?'Assigned|Picking':x}).join('|');h=h.split('name="status" value="'+esc(exp)+'"').join('name="status" value="'+esc(keep)+'"')}return h};
+/* v31 · owner request: multi-warehouse view for upper leadership. Reports → Network overview compares every site side by side
+   (open work, late orders, shipped units, dwell, problem solve, stock, headcount) with a red/amber/green status, and one click to switch site. */
+function siteState(code){if(code===S.site)return S;try{return JSON.parse(localStorage.getItem(SK(code)))}catch(e){return null}}
+function siteKpi(st){var os=st.orders||[],today=ld(new Date()),wk=Date.now()-7*864e5;var open=os.filter(function(o){return !/Shipped|Cancelled/.test(o.status)});
+  var shipped=os.filter(function(o){return o.status==='Shipped'});var uOf=function(o){return (o.lines||[]).reduce(function(a,l){return a+(+l.qty||0)},0)};
+  var late=open.filter(function(o){return urg(o)==='late'}).length;var oldest=open.reduce(function(m,o){var t=new Date(o.created||Date.now()).getTime();return Math.min(m,t)},Date.now());
+  var k={open:open.length,late:late,needAssign:open.filter(function(o){return o.status==='Open'&&!o.hold}).length,needPicker:(st.jobs||[]).filter(function(j){return !j.picker&&j.status!=='Done'}).length,
+    shipToday:shipped.filter(function(o){return o.shippedAt&&ld(o.shippedAt)===today}).reduce(function(a,o){return a+uOf(o)},0),ship7:shipped.filter(function(o){return o.shippedAt&&new Date(o.shippedAt).getTime()>=wk}).reduce(function(a,o){return a+uOf(o)},0),
+    dwellH:open.length?Math.round((Date.now()-oldest)/36e5):0,ps:(st.tickets||[]).filter(function(t){return t.status==='Open'}).length,onHand:(st.inv||[]).reduce(function(a,r){return a+(+r.qty||0)},0),hc:(st.users||[]).filter(function(u){return u.active}).length};
+  k.rag=k.open&&late/k.open>0.1?'red':late||k.needPicker||k.dwellH>24?'amber':'green';return k}
+function networkView(){if(!atLeast('supervisor'))return '<div class="alert info">The network overview is for supervisors and leadership.</div>';
+  var reg=sitesReg();var rows=reg.map(function(r){var st=siteState(r.code);return {r:r,k:st?siteKpi(st):null}});
+  var tot={open:0,late:0,needAssign:0,needPicker:0,shipToday:0,ship7:0,ps:0,onHand:0,hc:0};rows.forEach(function(x){if(x.k)Object.keys(tot).forEach(function(k){tot[k]+=x.k[k]})});
+  var rag={red:['bad','Needs attention'],amber:['warn','Watch'],green:['ok','On track']};var n=function(v){return (+v||0).toLocaleString()};
+  var tr=rows.map(function(x){var k=x.k,r=x.r;if(!k)return '<tr><td class="mono"><b>'+esc(r.code)+'</b></td><td colspan="11" class="note">No data on this device for this site yet</td></tr>';
+    return '<tr class="'+(k.rag==='red'?'hot':'')+'"><td><b class="mono">'+esc(r.code)+'</b>'+(r.code===S.site?' <span class="pill ok">Current</span>':'')+'<div class="note">'+esc(r.name)+(r.city?' · '+esc(r.city):'')+'</div></td><td><span class="pill '+rag[k.rag][0]+'">'+rag[k.rag][1]+'</span></td><td class="num">'+n(k.open)+'</td><td class="num'+(k.late?' late':'')+'">'+n(k.late)+'</td><td class="num">'+n(k.needAssign)+'</td><td class="num">'+n(k.needPicker)+'</td><td class="num">'+n(k.shipToday)+'</td><td class="num">'+n(k.ship7)+'</td><td class="num'+(k.dwellH>24?' late':k.dwellH>6?' warnt':'')+'">'+k.dwellH+' h</td><td class="num">'+n(k.ps)+'</td><td class="num">'+n(k.onHand)+'</td><td class="num">'+n(k.hc)+'</td><td>'+(r.code===S.site?'':'<button class="btn sm" data-act="useSite" data-id="'+esc(r.code)+'">Open site</button>')+'</td></tr>'});
+  tr.push('<tr class="tot"><td><b>All sites ('+rows.length+')</b></td><td></td><td class="num"><b>'+n(tot.open)+'</b></td><td class="num"><b>'+n(tot.late)+'</b></td><td class="num"><b>'+n(tot.needAssign)+'</b></td><td class="num"><b>'+n(tot.needPicker)+'</b></td><td class="num"><b>'+n(tot.shipToday)+'</b></td><td class="num"><b>'+n(tot.ship7)+'</b></td><td></td><td class="num"><b>'+n(tot.ps)+'</b></td><td class="num"><b>'+n(tot.onHand)+'</b></td><td class="num"><b>'+n(tot.hc)+'</b></td><td></td></tr>');
+  var worst=rows.filter(function(x){return x.k&&x.k.rag!=='green'}).sort(function(a,b){return b.k.late-a.k.late});
+  return head('Network overview','',(reg.length<2?'<button class="btn" data-act="sampleSites">Add 2 sample sites</button>':'')+'<a class="btn" href="#/settings/sites">Manage sites</a>')+
+   '<p class="note" style="margin:-6px 0 14px">Every warehouse side by side, for regional and executive leaders. Red = more than 10% of open orders are late. Amber = some late orders, batches without a picker, or work older than 24 hours.</p>'+
+   '<div class="kpis" style="margin-bottom:14px"><a><b>'+rows.length+'</b><span>sites</span></a><a><b>'+n(tot.open)+'</b><span>open orders</span></a><a><b'+(tot.late?' style="color:#b42318"':'')+'>'+n(tot.late)+'</b><span>late orders</span></a><a><b>'+n(tot.shipToday)+'</b><span>units shipped today</span></a><a><b>'+n(tot.hc)+'</b><span>people</span></a></div>'+
+   (worst.length?'<div class="card note" style="margin-bottom:12px"><b>Look at first:</b> '+worst.map(function(x){return esc(x.r.code)+' ('+x.k.late+' late, '+x.k.needPicker+' batches without a picker, oldest work '+x.k.dwellH+' h)'}).join(' · ')+'</div>':'')+
+   '<div class="netw">'+wtable([['Site'],['Status'],['Open orders',1],['Late',1],['Need assigning',1],['Batches w/o picker',1],['Units shipped today',1],['Units shipped 7 days',1],['Oldest open order',1],['Problem solve',1],['Units on hand',1],['People',1],['']],tr,'No sites yet')+'</div>'+
+   '<p class="note">In the live system each site\'s numbers come straight from the database, and leaders can be given a read-only role that sees every site but cannot change stock.</p>'}
+A.sampleSites=function(){if(!atLeast('supervisor'))return deny();var reg=sitesReg();var add=[['DP-NAP1','Naperville 3PL','Naperville, IL',3],['DP-MKE1','Milwaukee distribution','Milwaukee, WI',2]];save();
+  add.forEach(function(a){if(reg.some(function(r){return r.code===a[0]}))return;var ns=norm(seed());ns.site=a[0];ns.users=JSON.parse(JSON.stringify(S.users));ns.me=S.me;ns.events=[];ns.orders=ns.orders.filter(function(o,i){return i%a[3]!==0});reg.push({code:a[0],name:a[1],city:a[2]});try{localStorage.setItem(SK(a[0]),JSON.stringify(ns))}catch(e){}});
+  saveReg(reg);log('SITE_ADDED','DP-NAP1, DP-MKE1','Sample sites for the network overview');save();render();toast('2 sample sites added','ok')};
+var rep31=V.reports;V.reports=function(p){if(p[1]==='network')return networkView();return rep31(p)};
+addLink('Reports','Network overview (all sites)','#/reports/network');
 /* ---------- render & wiring ---------- */
 function render(){var u=me();if(!u||!u.active){S.me='U1';u=me()}
   document.body.classList.toggle('easy',!!S.easy&&!UI.rf);document.body.classList.toggle('rf',!!UI.rf);
