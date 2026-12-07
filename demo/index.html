@@ -745,6 +745,16 @@ h1{font-weight:800;letter-spacing:-.02em}
 .acsrch{display:flex;align-items:center;gap:10px;margin:0 0 8px}.acsrch .in{flex:1}.acsrch small{color:var(--mut);white-space:nowrap}
 .assoc{max-height:52vh;overflow:auto}
 
+/* v27: sync status + screen lock */
+.hbtn.syncp{font-weight:600;white-space:nowrap}
+.hbtn.syncp::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:currentColor}
+.hbtn.syncp.ok{color:#15803d}.hbtn.syncp.wait{color:#1f5fa8}.hbtn.syncp.off{color:#b45309;background:#fff7e6}
+#lockscr{position:fixed;inset:0;z-index:100;background:rgba(11,26,51,.92);display:grid;place-items:center;padding:16px}
+#lockscr .lockbox{background:#fff;color:#0b1a33;border-radius:14px;padding:28px;width:min(440px,100%);max-height:90vh;overflow:auto;border-top:6px solid var(--or,#f26a1b)}
+#lockscr .lk{font-size:34px}#lockscr h2{margin:6px 0}
+.lkform{display:flex;gap:10px;align-items:flex-end;margin-top:12px}.lkform .f{flex:1}
+.lkerr{color:#b42318;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -5282,9 +5292,44 @@ var rbCart26=F.rbCart;F.rbCart=function(v){var c=U(v.c);var j=S.jobs.filter(func
 /* v26b · search the associate list (built for 300+ employees): type a name or badge number */
 var assocCards26=assocCards;assocCards=function(act,extra){var html=assocCards26(act,extra);
   return '<div class="acsrch"><input class="in acs" type="search" placeholder="Search by name or badge number" aria-label="Search associates" autocomplete="off"><small class="acn0"></small></div>'+html};
-document.addEventListener('input',function(e){var i=e.target;if(!i.classList||!i.classList.contains('acs'))return;var q=i.value.trim().toLowerCase(),box=i.closest('.acsrch').nextElementSibling;if(!box)return;var n=0;
+document.addEventListener('input',function(e){var i=e.target;if(!i.classList||!i.classList.contains('acs'))return;var wrap=i.closest('.acsrch');if(!wrap)return;var q=i.value.trim().toLowerCase(),box=wrap.nextElementSibling;if(!box)return;var n=0;
   [].forEach.call(box.querySelectorAll('.ac'),function(b){var hit=!q||b.textContent.toLowerCase().indexOf(q)>=0;b.style.display=hit?'':'none';if(hit)n++});
   i.parentNode.querySelector('.acn0').textContent=q?(n?n+' match'+(n>1?'es':''):'No one matches "'+i.value+'"'):''});
+/* v27 · trust features modelled on large WMS products:
+   (1) an always-visible sync status, like the offline sync icon in Microsoft's mobile apps;
+   (2) idle auto-lock for shared scanners, like the RF idle timeouts in Oracle, SAP and Infor WMS.
+   In this demo the PIN is the last 4 digits of the badge. In the live system the lock ends the session on the server. */
+function lockMin(){var n=S.ops&&S.ops.lockMin;return n==null?5:+n}
+function syncPill(){var tools=document.querySelector('header.top .tools');if(!tools)return;var el=document.getElementById('syncpill');
+  if(!el){el=document.createElement('button');el.id='syncpill';el.className='hbtn syncp';el.setAttribute('data-act','syncPill');el.setAttribute('aria-live','polite');tools.insertBefore(el,document.getElementById('msgbtn'))}
+  var q=(S.offq||[]).length,on=scanOnline(),st=!on?'off':q?'wait':'ok';
+  el.className='hbtn syncp '+st;el.textContent=!on?(q?'Offline · '+q+' waiting':'Offline'):q?q+' waiting · Sync now':'All synced';
+  el.title=!on?'This device is offline. Scans are saved on the device and sync when the connection is back.':q?q+' scans saved on this device are waiting to sync':'Every scan on this device has reached the system'}
+A.syncPill=function(){var q=(S.offq||[]).length;if(scanOnline()&&q)return A.scanSync();
+  modal('<h2>Sync status</h2><p>'+(scanOnline()?'Online. ':'<b>Offline.</b> ')+(q?q+' scan'+(q>1?'s are':' is')+' saved on this device and will sync automatically when the connection is back.':'Nothing is waiting. Every scan from this device has reached the system.')+'</p>'+(q?'<table class="tw" style="margin-top:8px"><thead><tr><th>Item</th><th>Qty</th><th>From</th><th>To</th><th>By</th></tr></thead><tbody>'+S.offq.map(function(x){return '<tr><td class="mono">'+esc(x.sku)+'</td><td>'+x.q+'</td><td class="mono">'+esc(x.from)+'</td><td class="mono">'+esc(x.to)+'</td><td>'+esc(x.by||'')+'</td></tr>'}).join('')+'</tbody></table>':'')+'<p class="note">Duplicate scans are skipped, and any scan that can no longer be applied goes to Problem solve, so stock is never double counted.</p>')};
+window.addEventListener('offline',function(){syncPill()});window.addEventListener('online',function(){setTimeout(syncPill,50)});
+var render27=render;render=function(){var r=render27.apply(this,arguments);try{syncPill();if(S.locked)showLock()}catch(e){}return r};
+var scanOff27=A.scanOff;A.scanOff=function(d,el){scanOff27(d,el);syncPill()};
+// idle auto-lock
+var lastAct=Date.now();['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,function(){if(!S||!S.locked)lastAct=Date.now()},true)});
+function lockNow(why){if(S.locked)return;S.locked={by:S.me,at:now(),why:why||'idle',tries:0};log('SCREEN_LOCKED',me()?me().name:'-',why==='manual'?'Locked by user':'Locked after '+lockMin()+' minutes idle');save();closeAll();showLock()}
+function showLock(){var o=document.getElementById('lockscr');var u=S.users.filter(function(x){return x.id===S.locked.by})[0]||me();
+  if(!o){o=document.createElement('div');o.id='lockscr';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
+  var locked=S.locked.tries>=5;
+  o.innerHTML='<div class="lockbox"><div class="lk">&#128274;</div><h2>Screen locked</h2><p class="note">'+(S.locked.why==='manual'?'Locked by '+esc(u.name)+'.':'Locked after '+lockMin()+' minutes with no activity, so no one else can use this device as '+esc(u.name)+'.')+'</p>'+
+   (locked?'<p class="lkerr">Too many wrong PINs. Ask a supervisor to sign you in.</p>':'<form data-form="unlock" class="lkform"><label class="f">'+esc(u.name)+' · PIN<input class="in mono" name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autofocus></label><button class="btn p">Unlock</button></form>')+
+   '<button class="btn" data-act="lockSwitch" style="margin-top:10px">Sign in as someone else</button><p class="note" style="margin-top:12px">Demo: the PIN is the last 4 digits of the badge ('+esc(String(u.badge).slice(-4))+').</p></div>';
+  var i=o.querySelector('input');if(i)setTimeout(function(){i.focus()},30)}
+F.unlock=function(v){var u=S.users.filter(function(x){return x.id===S.locked.by})[0];if(String(v.pin||'')===String(u.badge).slice(-4)){if(S.me!==u.id){S.me=u.id;log('USER_SWITCH',u.id,'Signed in as '+u.name)}log('UNLOCKED',u.name,'PIN accepted');S.locked=null;lastAct=Date.now();save();var o=document.getElementById('lockscr');if(o)o.remove();render();return toast('Welcome back, '+u.name.split(' ')[0],'ok')}
+  S.locked.tries++;log('UNLOCK_FAILED',u.name,'Wrong PIN ('+S.locked.tries+' of 5)');save();showLock();beep(false);toast(S.locked.tries>=5?'Locked. Ask a supervisor.':'Wrong PIN','bad')};
+A.lockSwitch=function(){var o=document.getElementById('lockscr');o.querySelector('.lockbox').innerHTML='<h2>Who is signing in?</h2><input class="in acs" type="search" placeholder="Search by name or badge number" aria-label="Search people"><div class="assoc" style="margin-top:8px">'+S.users.filter(function(u){return u.active}).map(function(u){return '<button type="button" class="ac" data-act="lockPick" data-id="'+u.id+'"><span class="acn"><b>'+esc(u.name)+'</b><small>'+cap(u.role)+' · badge '+esc(u.badge)+'</small></span></button>'}).join('')+'</div>';
+  var s=o.querySelector('.acs');s.addEventListener('input',function(){var q=s.value.trim().toLowerCase();[].forEach.call(o.querySelectorAll('.ac'),function(b){b.style.display=!q||b.textContent.toLowerCase().indexOf(q)>=0?'':'none'})});s.focus()};
+A.lockPick=function(d){S.locked.by=d.id;S.locked.tries=0;save();showLock()};
+A.lockNow=function(){lockNow('manual')};
+setInterval(function(){if(!S||S.locked)return;var m=lockMin();if(m>0&&Date.now()-lastAct>m*60e3)lockNow('idle')},15000);
+var userMenu27=A.userMenu;A.userMenu=function(){userMenu27.apply(this,arguments);var m=document.getElementById('modal');if(m&&!m.querySelector('[data-act=lockNow]'))m.insertAdjacentHTML('beforeend','<button class="btn" data-act="lockNow" style="margin-top:10px">Lock screen now</button>')};
+var opsView27=opsView;opsView=function(){return opsView27().replace('<div class="f full"><b>Negative stock</b>','<label class="f">Lock idle screens after (minutes, 0 = never)<input class="in" name="lockMin" type="number" min="0" max="60" value="'+lockMin()+'"></label><div class="f"><span class="note">Shared scanners lock themselves so no one works under someone else\'s name.</span></div><div class="f full"><b>Negative stock</b>')};
+var opsSave27=F.opsSave;F.opsSave=function(v){var n=Math.min(60,Math.max(0,Math.floor(+v.lockMin||0)));if(lockMin()!==n){S.ops.lockMin=n;log('SETTING_CHANGED','Operations','lockMin → '+n)}return opsSave27(v)};
 /* ---------- render & wiring ---------- */
 function render(){var u=me();if(!u||!u.active){S.me='U1';u=me()}
   document.body.classList.toggle('easy',!!S.easy&&!UI.rf);document.body.classList.toggle('rf',!!UI.rf);
