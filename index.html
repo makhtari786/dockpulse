@@ -61,6 +61,10 @@ nav .links a:hover{color:#fff}
 .flow h3{font-size:24px;color:var(--orange);margin-bottom:8px}
 .flow ul{margin:0;padding-left:18px;font-size:15px;color:var(--soft)}
 .types{background:var(--panel)}
+.ready{width:100%;border-collapse:collapse;font-size:16px;background:var(--bg);border-radius:10px;overflow:hidden}
+.ready td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.ready td:last-child{text-align:right;white-space:nowrap}
+
 .dash{background:var(--bg);border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:10px 16px;border-bottom:3px solid var(--orange);font-weight:700}
 .dbar .tagS{margin-left:auto;font-size:13px;font-weight:600;background:#ffcc00;color:#111;border-radius:99px;padding:2px 10px}
@@ -124,7 +128,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <body>
 
 
-<nav><div class="wrap"><a class="logo" href="#top"><span class="mark">DP</span>DockPulse</a><div class="links"><a href="#features">Features</a><a href="#types">Dashboard</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="demo/">Try the demo</a></div><a class="btn o" href="#demo">Book a demo</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="#top"><span class="mark">DP</span>DockPulse</a><div class="links"><a href="#features">Features</a><a href="#types">Dashboard</a><a href="#pricing">Pricing</a><a href="#trust">Trust</a><a href="#faq">Questions</a><a href="demo/">Try the demo</a></div><a class="btn o" href="#demo">Book a demo</a></div></nav>
 
 <section class="hero band" id="top"><div class="wrap">
  <div>
@@ -195,6 +199,34 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 
 
+<section class="band sec" id="trust" style="background:var(--panel)"><div class="wrap">
+ <h2>Trust, in plain English</h2>
+ <p class="lead">What works today, what doesn't yet, and how your data is protected. No certifications we don't have.</p>
+ <div class="faq" style="gap:28px">
+  <div>
+   <h3 style="font-size:26px;margin-bottom:10px">What's ready</h3>
+   <table class="ready"><tbody>
+    <tr><td>Receiving, put-away and bin rules</td><td><span class="st now">Available</span></td></tr>
+    <tr><td>Inventory history and linked corrections</td><td><span class="st now">Available</span></td></tr>
+    <tr><td>Cycle counts with approvals</td><td><span class="st now">Available</span></td></tr>
+    <tr><td>Picking, packing and shipping documents</td><td><span class="st now">Available</span></td></tr>
+    <tr><td>Pallets and cartons with SSCC labels</td><td><span class="st now">Available</span></td></tr>
+    <tr><td>Shopify / Amazon order sync</td><td><span class="st road">Not yet</span></td></tr>
+    <tr><td>UPS, FedEx, USPS label automation</td><td><span class="st road">Not yet</span></td></tr>
+    <tr><td>SOC 2</td><td><span class="st road">Not certified</span></td></tr>
+    <tr><td>FSMA 204 / DSCSA</td><td><span class="st road">Not validated</span></td></tr>
+   </tbody></table>
+  </div>
+  <div class="proof" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <div><h3>Your data stays separate</h3><p>Each company's records are walled off inside the database itself, not just hidden on screen.</p></div>
+   <div><h3>Nothing is erased</h3><p>Every receipt, move, pick and correction is kept. A fix is a new linked entry, so you can always see who did what and when.</p></div>
+   <div><h3>Backups and exports</h3><p>Daily database backups on the live service, and you can export all your data at any time. It's yours.</p></div>
+   <div><h3>Tested before release</h3><p>Automated tests check stock rules, two people grabbing the same unit, undoing a mistake, and restoring from a backup.</p></div>
+  </div>
+ </div>
+ <p class="limit" style="margin-top:18px">Pricing, plainly: $399 per month per warehouse is the standard price. $199 per month for the first 60 days is a founding-pilot price for the first 3 warehouses only. Read our <a href="privacy.html">privacy policy</a>.</p>
+</div></section>
+
 <section class="band sec" id="pricing"><div class="wrap">
  <h2>Simple, predictable pricing</h2>
  <p class="lead">One price per warehouse building. Unlimited users. No per-order fees. Month to month.</p>
@@ -231,7 +263,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
  </div>
 </div></section>
 
-<footer class="band" style="padding-block:28px"><div class="wrap"><span><b style="color:#fff">DockPulse</b> · warehouse management for small and mid-size warehouses · Illinois, Wisconsin, Indiana, Iowa, Missouri and Kentucky</span><span>A United Operations company · © 2026</span></div></footer>
+<footer class="band" style="padding-block:28px"><div class="wrap"><span><b style="color:#fff">DockPulse</b> · warehouse management for small and mid-size warehouses · Illinois, Wisconsin, Indiana, Iowa, Missouri and Kentucky</span><span><a href="privacy.html" style="color:#a9b4c4">Privacy</a> · A United Operations company · © 2026</span></div></footer>
 
 <script>
 {
