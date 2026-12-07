@@ -5346,7 +5346,7 @@ var opsSave27=F.opsSave;F.opsSave=function(v){var n=Math.min(60,Math.max(0,Math.
    Order panel (Overview · Products · History), item panel (size, handling, stock by bin, print barcode), ship-by urgency, units in list footers,
    more cancel reasons. Patterns only: no other company's names, data or branding. */
 function urg(o){if(!o||/Shipped|Cancelled/.test(o.status))return '';var d;var t=/(\d+):(\d+)\s*(AM|PM)/i.exec(o.shipBy||'');if(o.due)d=new Date(o.due);else if(/Today/i.test(o.shipBy||'')&&t){d=new Date();d.setHours((+t[1]%12)+(/PM/i.test(t[3])?12:0),+t[2],0,0)}else return '';var m=(d-Date.now())/6e4;return m<0?'late':m<=120?'soon':''}
-function shipByCell(o){var u=urg(o);return '<span class="sb '+u+'">'+esc(o.shipBy||'—')+(u==='late'?' · late':u==='soon'?' · due soon':'')+'</span>'}
+function shipByCell(o){var u=urg(o);return '<span class="sb '+u+'">'+esc(o.due&&u?fmtT(o.due):(o.shipBy||'—'))+(u==='late'?' · late':u==='soon'?' · due soon':'')+'</span>'}
 function panelOpen(html){$('#modal').classList.remove('on');var dr=$('#drawer');dr.innerHTML=html;dr.classList.add('on','wide');$('#scrim').classList.remove('on');dr.setAttribute('aria-label','Details');var db=dr.querySelector('.db');if(db)db.scrollTop=0}
 function binsFor(code){return S.inv.filter(function(r){return r.sku===code&&r.qty>0})}
 var trace28=A.trace;
